@@ -471,7 +471,7 @@ input {
   top: 78px;
   right: 16px;
   bottom: 16px;
-  width: 420px;
+  width: var(--panel-width, 480px);
   max-width: calc(100vw - 32px);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -491,6 +491,56 @@ input {
   opacity: 1;
   transform: none;
   pointer-events: auto;
+}
+
+.panel-resizer {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  bottom: 14px;
+  left: -7px;
+  width: 14px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.panel-resizer::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 46px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+  transform: translate(-50%, -50%);
+  transition:
+    height 0.15s ease,
+    background 0.15s ease;
+}
+
+.panel-resizer:hover::before,
+.panel-resizer:focus-visible::before,
+#panel.is-resizing .panel-resizer::before {
+  height: 68px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.panel-resizer:focus-visible {
+  outline: none;
+}
+
+#panel.is-resizing {
+  cursor: col-resize;
+}
+
+#panel.is-resizing * {
+  cursor: col-resize;
+  user-select: none;
 }
 
 .panel-scroll {
@@ -874,6 +924,10 @@ input {
     transform: translateY(calc(100% + 24px));
   }
 
+  .panel-resizer {
+    display: none;
+  }
+
   #legend {
     left: 10px;
     bottom: 10px;
@@ -1018,6 +1072,15 @@ input {
       </section>
 
       <aside id="panel" aria-hidden="true">
+        <div
+          id="panel-resizer"
+          class="panel-resizer"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Изменить ширину панели"
+          aria-valuemin="320"
+          tabindex="0"
+        ></div>
         <button
           id="panel-close"
           class="panel-close"
@@ -1224,6 +1287,8 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
       pngTitle: "Скачать PNG",
       themeTitle: "Сменить тему",
       closeTitle: "Закрыть статью",
+      resizerTitle: "Потяните, чтобы изменить ширину · двойной клик — сбросить",
+      resizerAria: "Изменить ширину панели",
       legendTitle: "Разделы",
       legendReset: "все",
       hint: "Колесо — масштаб · перетаскивание — панорама · клик по термину — статья",
@@ -1246,6 +1311,8 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
       pngTitle: "Download PNG",
       themeTitle: "Toggle theme",
       closeTitle: "Close entry",
+      resizerTitle: "Drag to resize · double-click to reset",
+      resizerAria: "Resize panel",
       legendTitle: "Sections",
       legendReset: "all",
       hint: "Wheel to zoom · drag to pan · click a term to read",
@@ -1449,6 +1516,13 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
     return width <= 760;
   }
 
+  // Width of the graph left uncovered by the open panel (the panel overlays
+  // the right side of the stage instead of shrinking the canvas).
+  function freeGraphWidth() {
+    if (isNarrow() || !panel.classList.contains("is-open")) return width;
+    return Math.max(width - panelWidth - 40, 220);
+  }
+
   function animateTo(target, duration = 420) {
     animation = {
       from: { x: view.x, y: view.y, k: view.k },
@@ -1471,9 +1545,7 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
   }
 
   function ensureVisible(node) {
-    const panelWidth =
-      !isNarrow() && panel.classList.contains("is-open") ? 460 : 0;
-    const freeWidth = width - panelWidth;
+    const freeWidth = freeGraphWidth();
     const sx = node.x * view.k + view.x;
     const sy = node.y * view.k + view.y;
     const safe = {
@@ -1723,6 +1795,93 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
   const panelBody = document.getElementById("panel-body");
   const panelLinks = document.getElementById("panel-links");
   const panelScroll = panel.querySelector(".panel-scroll");
+  const panelResizer = document.getElementById("panel-resizer");
+
+  const PANEL_WIDTH_KEY = "ai-coding-dictionary-map-panel-width";
+  const PANEL_DEFAULT_WIDTH = 480;
+  const PANEL_MIN_WIDTH = 320;
+
+  function panelMaxWidth() {
+    return Math.max(PANEL_MIN_WIDTH, window.innerWidth - 64);
+  }
+
+  function clampPanelWidth(value) {
+    return clamp(
+      Math.round(Number.isFinite(value) ? value : PANEL_DEFAULT_WIDTH),
+      PANEL_MIN_WIDTH,
+      panelMaxWidth()
+    );
+  }
+
+  function readPanelWidth() {
+    const stored = Number(storageGet(PANEL_WIDTH_KEY));
+    return stored > 0 && Number.isFinite(stored) ? stored : PANEL_DEFAULT_WIDTH;
+  }
+
+  let panelWidth = clampPanelWidth(readPanelWidth());
+
+  function applyPanelWidth(value, persist = false) {
+    panelWidth = clampPanelWidth(value);
+    panel.style.setProperty("--panel-width", `${panelWidth}px`);
+    if (panelResizer) {
+      panelResizer.setAttribute("aria-valuemax", String(panelMaxWidth()));
+      panelResizer.setAttribute("aria-valuenow", String(panelWidth));
+    }
+    if (persist) storageSet(PANEL_WIDTH_KEY, String(panelWidth));
+    dirty = true;
+    return panelWidth;
+  }
+
+  applyPanelWidth(panelWidth);
+
+  let resizeStart = null;
+
+  function endResize() {
+    if (!resizeStart) return;
+    resizeStart = null;
+    panel.classList.remove("is-resizing");
+    storageSet(PANEL_WIDTH_KEY, String(panelWidth));
+  }
+
+  panelResizer?.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    resizeStart = {
+      x: event.clientX,
+      width: panel.getBoundingClientRect().width,
+    };
+    panelResizer.setPointerCapture(event.pointerId);
+    panel.classList.add("is-resizing");
+    hideTooltip();
+  });
+
+  panelResizer?.addEventListener("pointermove", (event) => {
+    if (!resizeStart) return;
+    // The handle sits on the left edge, so dragging left widens the panel.
+    applyPanelWidth(resizeStart.width + (resizeStart.x - event.clientX));
+  });
+
+  panelResizer?.addEventListener("pointerup", endResize);
+  panelResizer?.addEventListener("pointercancel", endResize);
+  window.addEventListener("pointerup", endResize);
+  window.addEventListener("pointercancel", endResize);
+
+  panelResizer?.addEventListener("dblclick", () => {
+    applyPanelWidth(PANEL_DEFAULT_WIDTH, true);
+  });
+
+  panelResizer?.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 64 : 24;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      applyPanelWidth(panelWidth + step, true);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      applyPanelWidth(panelWidth - step, true);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      applyPanelWidth(PANEL_DEFAULT_WIDTH, true);
+    }
+  });
 
   function escapeHtml(value) {
     return value
@@ -2106,7 +2265,7 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
     const node = pick(event.clientX, event.clientY);
     if (node) {
       const targetK = clamp(Math.max(view.k * 1.5, 1.15), 0.4, 3);
-      const freeWidth = isNarrow() ? width : width - 460;
+      const freeWidth = freeGraphWidth();
       animateTo({
         k: targetK,
         x: freeWidth / 2 - node.x * targetK,
@@ -2246,6 +2405,11 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
     const closeButton = document.getElementById("panel-close");
     closeButton.title = copy.closeTitle;
     closeButton.setAttribute("aria-label", copy.closeTitle);
+
+    if (panelResizer) {
+      panelResizer.title = copy.resizerTitle;
+      panelResizer.setAttribute("aria-label", copy.resizerAria);
+    }
 
     if (langSwitch) langSwitch.setAttribute("aria-label", copy.langAria);
     langButtons.forEach((button) => {
@@ -2479,6 +2643,7 @@ window.DICTIONARY_MAP = {"generatedAt":"2026-12-09T20:22:29.993Z","source":"dict
 
   window.addEventListener("resize", () => {
     resize();
+    if (!resizeStart) applyPanelWidth(readPanelWidth());
     if (!userAdjusted) fitView();
     else dirty = true;
   });
