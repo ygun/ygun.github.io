@@ -1,27 +1,194 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Ygun's page</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ygun — projects</title>
+    <meta
+      name="description"
+      content="Open projects: dotBG, an IntelliJ IDEA plugin that gives every project its own background image, and an interactive map of AI coding terms."
+    />
+    <link rel="canonical" href="https://ygun.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ygun — projects" />
+    <meta
+      property="og:description"
+      content="dotBG for IntelliJ IDEA and an interactive map of AI coding terms."
+    />
+    <meta property="og:url" content="https://ygun.github.io/" />
+    <meta property="og:image" content="https://ygun.github.io/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="site.webmanifest" />
-    <meta name="theme-color" content="#1e40af" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08090a" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f8f8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link rel="stylesheet" href="site.css" />
   </head>
   <body>
-    <center>
-      <p><a href="/dotbg">DotBG description page</a></p>
-      <p>
-        <a href="/ai-coding-dictionary/"
-          >AI Coding Dictionary by Matt Pocock — term map (unofficial RU
-          translation)</a
-        >
-      </p>
-      <div id="widget"/>
-    </center>
-    <script src="https://plugins.jetbrains.com/assets/scripts/mp-widget.js"></script>
-    <script>
-      MarketplaceWidget.setupMarketplaceWidget('install', 15623, "#widget");
-    </script>
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href="./">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#828fff" />
+                <stop offset="1" stop-color="#5e6ad2" />
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="14" fill="url(#brandGrad)" />
+            <path
+              d="M20 19.5 L32 32 L44 19.5 M32 32 V45"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          ygun
+        </a>
+        <nav class="nav">
+          <a href="#projects">Projects</a>
+          <a href="https://github.com/ygun">GitHub ↗</a>
+          <a href="https://plugins.jetbrains.com/plugin/15623-dotbg"
+            >Marketplace ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <main>
+        <section class="hero">
+          <h1>Projects</h1>
+        </section>
+
+        <section id="projects" class="projects" aria-label="Project list">
+          <a class="card" href="dotbg/">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                  <path d="M3 8.5h18" />
+                  <path d="M7 17l3.4-3.7a1 1 0 0 1 1.5 0L15.5 17" />
+                  <circle
+                    cx="14.9"
+                    cy="12.3"
+                    r="1.1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
+              </span>
+              <span class="chip">IDE plugin</span>
+            </div>
+            <h2>dotBG</h2>
+            <p>
+              A project-specific background image inside the IDE, so you can
+              recognise the right window at a glance. Drop a
+              <code>.bg.png</code> into the project root — nothing else to
+              configure.
+            </p>
+            <ul class="card-meta">
+              <li>IntelliJ IDEA</li>
+              <li>1,452 installs</li>
+              <li>MIT</li>
+            </ul>
+            <span class="card-cta">
+              Project page
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+
+          <a class="card" href="ai-coding-dictionary/">
+            <div class="card-top">
+              <span class="card-icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="6" cy="7" r="2.1" />
+                  <circle cx="18" cy="9" r="2.1" />
+                  <circle cx="11" cy="17" r="2.1" />
+                  <path d="M8 7.4l8 1.2M7 8.9l3 6.2M16.6 10.6l-4.2 5" />
+                </svg>
+              </span>
+              <span class="chip">Web app</span>
+            </div>
+            <h2>AI Coding Dictionary</h2>
+            <p>
+              Matt Pocock's dictionary of AI coding terms as an interactive map.
+              Unofficial Russian translation, shipped as a single self-contained
+              page.
+            </p>
+            <ul class="card-meta">
+              <li>Russian</li>
+              <li>Interactive map</li>
+            </ul>
+            <span class="card-cta">
+              Open the map
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <p>
+          Plain HTML and CSS, hosted on GitHub Pages.
+          <a href="https://github.com/ygun">GitHub</a>
+        </p>
+      </footer>
+    </div>
   </body>
 </html>

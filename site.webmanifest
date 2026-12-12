@@ -1,10 +1,10 @@
 {
-  "name": "Ygun's page",
-  "short_name": "Ygun",
+  "name": "ygun — projects",
+  "short_name": "ygun",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#04070c",
-  "theme_color": "#1e40af",
+  "background_color": "#08090a",
+  "theme_color": "#08090a",
   "icons": [
     {
       "src": "/icon-192.png",
